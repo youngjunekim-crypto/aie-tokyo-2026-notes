@@ -4,5 +4,3 @@
 
 - 公開ページ: https://youngjunekim-crypto.github.io/aie-tokyo-2026-notes/
 - 登壇資料・アーカイブ（公式）: https://knowledge.findy-code.io/events/20
-
-各記事は講演内容をもとにした個人のまとめで、「考察」と示した部分はまとめ作成者の解釈です。
