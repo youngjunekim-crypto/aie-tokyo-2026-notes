@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【AIE2026】Building Self-Evolving Apps and Agents — Vercel 講演まとめ</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--a:#2563eb;--b:#db2777;--c:#059669;--d:#d97706;--e:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.8}
+  main{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+  header{background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff;border-radius:16px;padding:28px 28px 22px}
+  header .tag{font-size:13px;opacity:.85;letter-spacing:.05em}
+  header h1{margin:6px 0 4px;font-size:26px;line-height:1.4}
+  header .meta{font-size:14px;opacity:.9}
+  .note{font-size:12.5px;color:var(--sub);margin:10px 4px 0}
+  .tldr{background:#fff;border:2px solid #c7d2fe;border-radius:14px;padding:18px 22px;margin:22px 0}
+  .tldr h2{margin:0 0 8px;font-size:17px;color:#3730a3}
+  .tldr ol{margin:0;padding-left:1.3em}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+  section h2{margin:0 0 4px;font-size:20px}
+  section h2 .no{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:8px;vertical-align:3px}
+  .lead{color:var(--sub);margin:0 0 14px;font-size:14.5px}
+  figure{margin:14px 0 6px;text-align:center}
+  figcaption{font-size:12.5px;color:var(--sub);margin-top:6px}
+  svg{max-width:100%;height:auto}
+  svg text{font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2,.grid4{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfcfd}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card p{margin:0;font-size:13.5px;color:#374151}
+  .quote{border-left:4px solid var(--b);background:#fdf2f8;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14.5px}
+  .quote .src{display:block;font-size:12px;color:var(--sub)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .stat div{flex:1 1 150px;background:#f1f5f9;border-radius:10px;padding:10px 12px;text-align:center}
+  .stat b{display:block;font-size:22px;color:#1e3a8a}
+  .stat span{font-size:12px;color:var(--sub)}
+  .takeaway{background:#ecfdf5;border:1px solid #a7f3d0}
+  .takeaway h2{color:#065f46}
+  .takeaway li{margin:6px 0}
+  .badge{display:inline-block;font-size:11px;background:#fef3c7;color:#92400e;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+  footer{font-size:12px;color:var(--sub);margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="tag">AI Engineering Summit Tokyo 2026 ・ Day1 ・ 12/14 11:30 Room A</div>
+  <h1>Building Self-Evolving Apps and Agents</h1>
+  <div class="meta">Lindsey Simon（Vercel ・ VP, Engineering）</div>
+</header>
+<p class="note">※ 本稿は講演内容をもとに作成しています。「考察」マークの部分はまとめ作成者の解釈です。</p>
+
+<div class="tldr">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li>自己修復・自己改善する自動化は、<b>信頼できる信号・実際のテスト・コード上のガードレール</b>という堅実なエンジニアリングの上に乗せて初めて効く。各段の引き継ぎが「効率的で検証可能」であることが条件。</li>
+    <li>エージェントは<b>200のまま自信満々に間違える</b>ため、見る信号もテスト（eval）も直す対象（プロンプト・スキル）も変わる。Vercelはそのための観測の単位として <b>Agent Runs</b> を作った。</li>
+    <li>実例は2つ：失敗テスト先行でPRを出す <b>RoboEve</b>、自分の指示を自分で直す社内エージェント <b>V</b>。どちらも<b>最後の判断は人が持つ</b>。</li>
+  </ol>
+</div>
+
+<section>
+  <h2><span class="no">1</span>自動化が効く条件：検証できる「引き継ぎ」のループ</h2>
+  <p class="lead">テーマは再帰的自己改善（RSI）。ただし自動化そのものがソフトを良くするわけではない、という前提から始まった。</p>
+  <figure><svg viewBox="0 0 760 250" role="img" aria-label="自動化ループと引き継ぎ"><defs><marker id="a1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs><rect x="10" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="67.5" y="84.9" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">アラート</text><rect x="135" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="192.5" y="84.9" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">トレース</text><rect x="260" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="317.5" y="75.4" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">失敗する</text><text x="317.5" y="94.4" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">テスト</text><rect x="385" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="442.5" y="75.4" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">プル</text><text x="442.5" y="94.4" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">リクエスト</text><rect x="510" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="567.5" y="84.9" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">eval</text><rect x="635" y="50" width="115" height="60" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="692.5" y="84.9" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">レポート</text><line x1="127" y1="80" x2="141" y2="80" stroke="#4b5563" stroke-width="2" marker-end="url(#a1)"/><line x1="252" y1="80" x2="266" y2="80" stroke="#4b5563" stroke-width="2" marker-end="url(#a1)"/><line x1="377" y1="80" x2="391" y2="80" stroke="#4b5563" stroke-width="2" marker-end="url(#a1)"/><line x1="502" y1="80" x2="516" y2="80" stroke="#4b5563" stroke-width="2" marker-end="url(#a1)"/><line x1="627" y1="80" x2="641" y2="80" stroke="#4b5563" stroke-width="2" marker-end="url(#a1)"/><text x="380" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937">各段の受け渡しが「効率的で検証可能」なときだけループが回る</text><path d="M692,112 L692,150 L68,150 L68,114" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a1)"/><text x="380" y="144" text-anchor="middle" font-size="12" fill="#6b7280">繰り返す</text><rect x="30" y="175" width="320" height="56" rx="9" fill="#fef3c7" stroke="#d97706"/><text x="190.0" y="198.6" text-anchor="middle" font-size="13" fill="#92400e">受け渡しが「誰か見て」になると</text><text x="190.0" y="216.6" text-anchor="middle" font-size="13" fill="#92400e">自動化は止まる</text><rect x="410" y="175" width="320" height="56" rx="9" fill="#fdf2f8" stroke="#be185d"/><text x="570.0" y="198.6" text-anchor="middle" font-size="13" fill="#9d174d">人間のコードレビューは</text><text x="570.0" y="216.6" text-anchor="middle" font-size="13" fill="#9d174d">意図的に挟むブロック</text></svg><figcaption>講演冒頭のループの説明を図式化（アラート〜レポートは講演で挙げられた引き継ぎ例）</figcaption></figure>
+  <div class="quote">“Reviewing changes and reviewing their outcomes is evaluating the before and the after.”<span class="src">— 今後のエンジニアの仕事は、コードそのものの確認から「変更前後の結果の評価」へ移るという趣旨（登壇者）</span></div>
+  <p style="font-size:14.5px;margin:8px 0 0">登壇者は、構文や書き方の巧拙を称える文化から、成果の質に職人技を向ける方向への変化に期待を示した。</p>
+</section>
+
+<section>
+  <h2><span class="no">2</span>Webアプリのループ：検知→診断→修正→リリース</h2>
+  <p class="lead">Next.js（公開から10年、GitHubスター約14.4万）とVercelプラットフォームが一緒に育った結果、自己修復の部品が揃っている。</p>
+  <figure><svg viewBox="0 0 760 300" role="img" aria-label="Webアプリのループと機能"><defs><marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs><rect x="10" y="12" width="176" height="46" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="98.0" y="40.6" text-anchor="middle" font-size="16" fill="#1f2937" font-weight="700">検知</text><rect x="10" y="66" width="176" height="130" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="98" y="92" text-anchor="middle" font-size="12.5" fill="#374151">異常アラート</text><text x="98" y="120" text-anchor="middle" font-size="12.5" fill="#374151">(Slack/メール/webhook)</text><text x="98" y="148" text-anchor="middle" font-size="12.5" fill="#374151">ランタイムログ</text><text x="98" y="176" text-anchor="middle" font-size="12.5" fill="#374151">カスタムメトリクス</text><rect x="198" y="12" width="176" height="46" rx="9" fill="#d1fae5" stroke="#059669"/><text x="286.0" y="40.6" text-anchor="middle" font-size="16" fill="#1f2937" font-weight="700">診断</text><rect x="198" y="66" width="176" height="130" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="286" y="92" text-anchor="middle" font-size="12.5" fill="#374151">トレーシング</text><text x="286" y="120" text-anchor="middle" font-size="12.5" fill="#374151">(OpenTelemetry)</text><text x="286" y="148" text-anchor="middle" font-size="12.5" fill="#374151">エージェント調査</text><text x="286" y="176" text-anchor="middle" font-size="12.5" fill="#374151">Vercel MCPサーバー</text><rect x="386" y="12" width="176" height="46" rx="9" fill="#fde68a" stroke="#d97706"/><text x="474.0" y="40.6" text-anchor="middle" font-size="16" fill="#1f2937" font-weight="700">修正</text><rect x="386" y="66" width="176" height="130" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="474" y="92" text-anchor="middle" font-size="12.5" fill="#374151">Sandbox</text><text x="474" y="120" text-anchor="middle" font-size="12.5" fill="#374151">プレビューデプロイ</text><text x="474" y="148" text-anchor="middle" font-size="12.5" fill="#374151">CIチェック</text><rect x="574" y="12" width="176" height="46" rx="9" fill="#fbcfe8" stroke="#be185d"/><text x="662.0" y="40.6" text-anchor="middle" font-size="16" fill="#1f2937" font-weight="700">リリース</text><rect x="574" y="66" width="176" height="130" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="662" y="92" text-anchor="middle" font-size="12.5" fill="#374151">段階的ロールアウト</text><text x="662" y="120" text-anchor="middle" font-size="12.5" fill="#374151">ロールバック</text><text x="662" y="148" text-anchor="middle" font-size="12.5" fill="#374151">フラグ</text><line x1="188" y1="35" x2="204" y2="35" stroke="#4b5563" stroke-width="2" marker-end="url(#a2)"/><line x1="376" y1="35" x2="392" y2="35" stroke="#4b5563" stroke-width="2" marker-end="url(#a2)"/><line x1="564" y1="35" x2="580" y2="35" stroke="#4b5563" stroke-width="2" marker-end="url(#a2)"/><rect x="10" y="212" width="342" height="72" rx="9" fill="#fef2f2" stroke="#fca5a5"/><text x="181.0" y="243.6" text-anchor="middle" font-size="12.5" fill="#991b1b">検知の穴：ページは正常に読み込まれるが</text><text x="181.0" y="261.1" text-anchor="middle" font-size="12.5" fill="#991b1b">表示内容が間違っているケースは拾えない</text><rect x="366" y="212" width="172" height="72" rx="9" fill="#fef2f2" stroke="#fca5a5"/><text x="452.0" y="243.6" text-anchor="middle" font-size="12.5" fill="#991b1b">診断の穴：答えが</text><text x="452.0" y="261.1" text-anchor="middle" font-size="12.5" fill="#991b1b">正しいかは分からない</text><rect x="552" y="212" width="198" height="72" rx="9" fill="#fffbeb" stroke="#fcd34d"/><text x="651.0" y="243.7" text-anchor="middle" font-size="12" fill="#92400e">リリースは自動ではない：</text><text x="651.0" y="260.7" text-anchor="middle" font-size="12" fill="#92400e">進める/中止は人か自前の自動化</text></svg><figcaption>講演で挙げられた機能を段階ごとに整理。下段は講演中に指摘された「穴」と「人の判断点」</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="no">3</span>エージェントはWebアプリの前提を壊す</h2>
+  <p class="lead">失敗の見え方が違うので、監視する信号もテストの形も、修正の対象も変わる。</p>
+  <figure><svg viewBox="0 0 760 372" role="img" aria-label="Webアプリとエージェントの比較"><defs><marker id="a3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs><rect x="150" y="8" width="290" height="40" rx="9" fill="#eff6ff" stroke="#93c5fd"/><text x="295.0" y="33.6" text-anchor="middle" font-size="16" fill="#1d4ed8" font-weight="700">Webアプリ</text><rect x="460" y="8" width="290" height="40" rx="9" fill="#f5f3ff" stroke="#c4b5fd"/><text x="605.0" y="33.6" text-anchor="middle" font-size="16" fill="#6d28d9" font-weight="700">エージェント</text><rect x="8" y="60" width="130" height="62" rx="9" fill="#1f2937" stroke="#1f2937"/><text x="73.0" y="95.9" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">壊れ方</text><rect x="150" y="60" width="290" height="62" rx="9" fill="#f8fafc" stroke="#bfdbfe"/><text x="295.0" y="95.5" text-anchor="middle" font-size="13" fill="#1f2937">エラーが出てアラートが鳴る</text><rect x="460" y="60" width="290" height="62" rx="9" fill="#faf5ff" stroke="#ddd6fe"/><text x="605.0" y="86.5" text-anchor="middle" font-size="13" fill="#1f2937">自信満々に間違える</text><text x="605.0" y="104.5" text-anchor="middle" font-size="13" fill="#1f2937">ステータスは200のまま</text><rect x="8" y="132" width="130" height="70" rx="9" fill="#1f2937" stroke="#1f2937"/><text x="73.0" y="171.9" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">見る信号</text><rect x="150" y="132" width="290" height="70" rx="9" fill="#f8fafc" stroke="#bfdbfe"/><text x="295.0" y="171.6" text-anchor="middle" font-size="13" fill="#1f2937">エラー率</text><rect x="460" y="132" width="290" height="70" rx="9" fill="#faf5ff" stroke="#ddd6fe"/><text x="605.0" y="153.6" text-anchor="middle" font-size="13" fill="#1f2937">失敗したツール呼び出し</text><text x="605.0" y="171.6" text-anchor="middle" font-size="13" fill="#1f2937">非0終了コマンド</text><text x="605.0" y="189.6" text-anchor="middle" font-size="13" fill="#1f2937">人の介入・トークン消費</text><rect x="8" y="212" width="130" height="62" rx="9" fill="#1f2937" stroke="#1f2937"/><text x="73.0" y="247.9" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">直す対象</text><rect x="150" y="212" width="290" height="62" rx="9" fill="#f8fafc" stroke="#bfdbfe"/><text x="295.0" y="247.6" text-anchor="middle" font-size="13" fill="#1f2937">コード</text><rect x="460" y="212" width="290" height="62" rx="9" fill="#faf5ff" stroke="#ddd6fe"/><text x="605.0" y="238.6" text-anchor="middle" font-size="13" fill="#1f2937">システムプロンプトの一文</text><text x="605.0" y="256.6" text-anchor="middle" font-size="13" fill="#1f2937">スキル、ツール説明</text><rect x="8" y="284" width="130" height="62" rx="9" fill="#1f2937" stroke="#1f2937"/><text x="73.0" y="319.9" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">テスト</text><rect x="150" y="284" width="290" height="62" rx="9" fill="#f8fafc" stroke="#bfdbfe"/><text x="295.0" y="319.6" text-anchor="middle" font-size="13" fill="#1f2937">合格/不合格の単体テスト</text><rect x="460" y="284" width="290" height="62" rx="9" fill="#faf5ff" stroke="#ddd6fe"/><text x="605.0" y="310.6" text-anchor="middle" font-size="13" fill="#1f2937">evalを複数回実行して採点</text><text x="605.0" y="328.6" text-anchor="middle" font-size="13" fill="#1f2937">(別モデルを審査役に、閾値を設定)</text></svg><figcaption>講演の比較内容を整理。指示文もコードと同様に扱わないと脆くなる、とも述べられた</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="no">4</span>eve と Agent Runs：エージェント向け観測の新しい単位</h2>
+  <p class="lead">Vercelのエージェントフレームワーク <b>eve</b>（OSS）は、Webアプリが持つ耐久実行・観測・安全なデプロイをエージェントにも、という発想で作られた。</p>
+  <div class="stat">
+    <div><b>6月</b><span>eveの公開</span></div>
+    <div><b>11月</b><span>1.0 GA</span></div>
+    <div><b>3,300+</b><span>6か月のコミット／PR</span></div>
+    <div><b>約300</b><span>RoboEveがマージしたPR</span></div>
+    <div><b>120+</b><span>V共著のコミット</span></div>
+  </div>
+  <figure><svg viewBox="0 0 760 300" role="img" aria-label="Agent Runsの構造と信号"><defs><marker id="a4" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs><rect x="10" y="20" width="150" height="50" rx="9" fill="#e0e7ff" stroke="#6366f1"/><text x="85.0" y="40.7" text-anchor="middle" font-size="12" fill="#312e81" font-weight="700">トリガー</text><text x="85.0" y="57.7" text-anchor="middle" font-size="12" fill="#312e81" font-weight="700">Slack・スケジュール等</text><rect x="190" y="20" width="150" height="50" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="265.0" y="40.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-weight="700">Run</text><text x="265.0" y="58.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-weight="700">1回の実行全体</text><rect x="370" y="20" width="150" height="50" rx="9" fill="#d1fae5" stroke="#059669"/><text x="445.0" y="40.7" text-anchor="middle" font-size="12" fill="#065f46" font-weight="700">Turn</text><text x="445.0" y="57.7" text-anchor="middle" font-size="12" fill="#065f46" font-weight="700">ターン（トークン数付き）</text><rect x="550" y="20" width="200" height="50" rx="9" fill="#fde68a" stroke="#d97706"/><text x="650.0" y="32.2" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">Step</text><text x="650.0" y="49.2" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">スキル読込・ツール呼出</text><text x="650.0" y="66.2" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">入出力と推論</text><line x1="162" y1="45" x2="188" y2="45" stroke="#4b5563" stroke-width="2" marker-end="url(#a4)"/><line x1="342" y1="45" x2="368" y2="45" stroke="#4b5563" stroke-width="2" marker-end="url(#a4)"/><line x1="522" y1="45" x2="548" y2="45" stroke="#4b5563" stroke-width="2" marker-end="url(#a4)"/><rect x="10" y="110" width="176" height="170" rx="10" fill="#f8fafc" stroke="#e5e7eb"/><text x="98" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">トークン</text><text x="98" y="176" text-anchor="middle" font-size="12.5" fill="#374151">コストは健康指標</text><text x="98" y="206" text-anchor="middle" font-size="12.5" fill="#6b7280">急増＝文脈の肥大や</text><text x="98" y="226" text-anchor="middle" font-size="12.5" fill="#6b7280">再読込</text><rect x="198" y="110" width="176" height="170" rx="10" fill="#f8fafc" stroke="#e5e7eb"/><text x="286" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">失敗</text><text x="286" y="176" text-anchor="middle" font-size="12.5" fill="#374151">ツールエラー・非0終了</text><text x="286" y="206" text-anchor="middle" font-size="12.5" fill="#6b7280">同じツールが失敗＝</text><text x="286" y="226" text-anchor="middle" font-size="12.5" fill="#6b7280">連携不良や指示ミス</text><rect x="386" y="110" width="176" height="170" rx="10" fill="#f8fafc" stroke="#e5e7eb"/><text x="474" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">ステップ時間</text><text x="474" y="176" text-anchor="middle" font-size="12.5" fill="#374151">40分のターンは</text><text x="474" y="206" text-anchor="middle" font-size="12.5" fill="#6b7280">ほぼ何かの待ち</text><text x="474" y="226" text-anchor="middle" font-size="12.5" fill="#6b7280">（モデルの思考ではない）</text><rect x="574" y="110" width="176" height="170" rx="10" fill="#f8fafc" stroke="#e5e7eb"/><text x="662" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">推論</text><text x="662" y="176" text-anchor="middle" font-size="12.5" fill="#374151">200で誤答のとき</text><text x="662" y="206" text-anchor="middle" font-size="12.5" fill="#6b7280">どの指示に従い</text><text x="662" y="226" text-anchor="middle" font-size="12.5" fill="#6b7280">無視したかを見る</text><text x="380" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#4b5563">▼ 各部分が示す信号</text></svg><figcaption>Agent Runsの構成（トリガー→ターン→ステップ）と、各要素が示す信号。講演の説明を整理</figcaption></figure>
+  <p style="font-size:14.5px;margin:8px 0 0">エージェントの指示・スキル・ツール説明はリポジトリ内のファイルなので、振る舞いの変更もブランチ→PR→テスト→レビュー→デプロイ→必要ならロールバック、という通常のコード変更と同じ経路を通る。Agent Runsは人だけでなくエージェントが読む前提で、MCPツールやCLIから段階的にたどれ、トレースはMarkdownまたはJSONで取得できる。</p>
+</section>
+
+<section>
+  <h2><span class="no">5</span>事例①：RoboEve — 失敗テストを先に出すPR</h2>
+  <p class="lead">eveの公開GitHubリポジトリを監視するエージェント。外部の報告者が「appsフォルダが無いとコマンドが落ちる」と報告した例が紹介された。</p>
+  <figure><svg viewBox="0 0 760 260" role="img" aria-label="RoboEveの対応タイムライン"><line x1="30" y1="95" x2="730" y2="95" stroke="#9ca3af" stroke-width="3"/><circle cx="110" cy="95" r="9" fill="#2563eb"/><rect x="30" y="115" width="160" height="56" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="110.0" y="139.0" text-anchor="middle" font-size="12.5" fill="#1f2937">外部エンジニアが</text><text x="110.0" y="159.0" text-anchor="middle" font-size="12.5" fill="#1f2937">バグ報告</text><circle cx="300" cy="95" r="9" fill="#059669"/><rect x="220" y="115" width="160" height="56" rx="9" fill="#d1fae5" stroke="#059669"/><text x="300.0" y="139.0" text-anchor="middle" font-size="12.5" fill="#1f2937">8分後</text><text x="300.0" y="159.0" text-anchor="middle" font-size="12.5" fill="#1f2937">mainで再現確認</text><circle cx="490" cy="95" r="9" fill="#d97706"/><rect x="410" y="115" width="160" height="56" rx="9" fill="#fde68a" stroke="#d97706"/><text x="490.0" y="139.0" text-anchor="middle" font-size="12.5" fill="#1f2937">さらに3分後</text><text x="490.0" y="159.0" text-anchor="middle" font-size="12.5" fill="#1f2937">修正PRを上に積む</text><circle cx="660" cy="95" r="9" fill="#be185d"/><rect x="580" y="115" width="160" height="56" rx="9" fill="#fbcfe8" stroke="#be185d"/><text x="660.0" y="139.0" text-anchor="middle" font-size="12.5" fill="#1f2937">約6時間後</text><text x="660.0" y="159.0" text-anchor="middle" font-size="12.5" fill="#1f2937">人が起きて確認</text><text x="300" y="68" text-anchor="middle" font-size="12.5" fill="#065f46">失敗するテストだけのPRを作成</text><rect x="40" y="196" width="680" height="50" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="380.0" y="217.0" text-anchor="middle" font-size="12.5" fill="#1f2937">機械が速く確認できる部分を担当し、「この挙動で良いか」の判断は人に残す（時間軸は縮尺なし）</text></svg><figcaption>講演で述べられた時間（8分／3分／約6時間）を並べた。間隔は縮尺どおりではない</figcaption></figure>
+  <div class="stat">
+    <div><b>110</b><span>再現テスト付きPR（9月下旬〜）</span></div>
+    <div><b>77</b><span>うち修正が積まれたもの</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>PRの作り方</h3><p>1本目は「期待される失敗」としてマークしたテストだけ。mainでバグが存在することをCIで示す。修正PRはその上に積み、赤なら緑になるまで繰り返す。修正PRはレビュー担当者への質問で終わる。</p></div>
+    <div class="card"><h3>周辺の動き</h3><p>バグの発生時期の報告、重複の検出とクローズ、再現できない場合の明示。ある件では原因が報告者側の利用上限と判明した。</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>プロンプトインジェクション対策</h3><p>外部の人のリクエストでは、シェル・ファイル・Webのツールをそもそも提供しない。GitHub CLIの各コマンドは対象リポジトリがwebhookの対象かつ公開のままかを再確認する。「指示はモデルが解釈するもの」なので、指示では防がない、という考え方。</p></div>
+</section>
+
+<section>
+  <h2><span class="no">6</span>事例②：V — 自分の指示を自分で直す社内エージェント</h2>
+  <p class="lead">Vは社員が日常的に使う「company brain」エージェントで、eveの自己改善（self-improvement）拡張機能の最初の利用者。</p>
+  <figure><svg viewBox="0 0 760 300" role="img" aria-label="Vの自己改善ループ"><defs><marker id="a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs><rect x="10" y="14" width="176" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd"/><text x="98" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">① 夜間に分析</text><text x="98" y="66" text-anchor="middle" font-size="12.5" fill="#374151">1日分のテレメトリを読む</text><rect x="198" y="14" width="176" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd"/><text x="286" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">② パターン発見</text><text x="286" y="66" text-anchor="middle" font-size="12.5" fill="#374151">遅い担当への委任後</text><text x="286" y="85" text-anchor="middle" font-size="12.5" fill="#374151">20〜80分沈黙</text><rect x="386" y="14" width="176" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd"/><text x="474" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">③ 原因特定</text><text x="474" y="66" text-anchor="middle" font-size="12.5" fill="#374151">待機30分が既定＋</text><text x="474" y="85" text-anchor="middle" font-size="12.5" fill="#374151">「再度待つ」指示</text><rect x="574" y="14" width="176" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd"/><text x="662" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">④ 修正PR</text><text x="662" y="66" text-anchor="middle" font-size="12.5" fill="#374151">指示を変更＋</text><text x="662" y="85" text-anchor="middle" font-size="12.5" fill="#374151">新しいeval</text><line x1="188" y1="62" x2="204" y2="62" stroke="#4b5563" stroke-width="2" marker-end="url(#a6)"/><line x1="376" y1="62" x2="392" y2="62" stroke="#4b5563" stroke-width="2" marker-end="url(#a6)"/><line x1="564" y1="62" x2="580" y2="62" stroke="#4b5563" stroke-width="2" marker-end="url(#a6)"/><path d="M662,112 L662,134 L286,134 L286,150" fill="none" stroke="#4b5563" stroke-width="2" marker-end="url(#a6)"/><rect x="130" y="152" width="250" height="84" rx="10" fill="#d1fae5" stroke="#059669"/><text x="255" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">⑤ レビュー</text><text x="255" y="202" text-anchor="middle" font-size="12.5" fill="#374151">自動レビュアーと人がSlackで確認</text><text x="255" y="222" text-anchor="middle" font-size="12.5" fill="#374151">同日にマージ</text><rect x="410" y="152" width="250" height="84" rx="10" fill="#fde68a" stroke="#d97706"/><text x="535" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">⑥ 翌晩に本番で確認</text><text x="535" y="202" text-anchor="middle" font-size="12.5" fill="#374151">待機は有界に。ただし更新の未投稿が</text><text x="535" y="222" text-anchor="middle" font-size="12.5" fill="#374151">残り、次の課題に</text><line x1="382" y1="194" x2="406" y2="194" stroke="#4b5563" stroke-width="2" marker-end="url(#a6)"/><rect x="130" y="252" width="530" height="38" rx="9" fill="#f8fafc" stroke="#e5e7eb"/><text x="395.0" y="275.4" text-anchor="middle" font-size="12.5" fill="#374151">12/7：1,130ターン中、訂正は4件。再現できず、PRは0件（何も出さないのが普通）</text></svg><figcaption>11月の実例を6段階に整理。12/7の数値は講演より</figcaption></figure>
+  <div class="grid2">
+    <div class="card"><h3>自己改善拡張の仕組み</h3><p>エージェントのテレメトリ（結果・失敗・時間・訂正）を読み、分析役が再現できる問題を探し、保守役がサンドボックスで修正・テスト・evalを行いエビデンス付きPRを出す。見つからなければ「所見なし／証拠不足」と報告する。</p></div>
+    <div class="card"><h3>安全側の既定</h3><p>既定ではPRを開くだけで人が決める。自動出荷はオプトインで、独立した証明が必要。ユーザーの会話や生のツール引数は読まず、内容を含まない結果のみ。スケジュールは無く、Slackで定期実行して報告させられる。</p></div>
+  </div>
+  <div class="quote" style="border-color:#2563eb;background:#eff6ff">RoboEveは<b>失敗するテストがバグを証明できる</b>から、Vは<b>テレメトリが問題を示しevalが修正を確かめる</b>から機能する。それらが無い所では、自動化は堅実なエンジニアリングではなく推測の上に建つ。<span class="src">登壇者のまとめ（要約・和訳）</span></div>
+</section>
+
+<section class="takeaway">
+  <h2>チームへの示唆 <span class="badge">考察</span></h2>
+  <ul>
+    <li><b>まず信頼できる信号を1つ選ぶ</b>：講演の最後の勧めどおり、アラートなどを起点に、バグ修正は必ず失敗テストから始める。小さく始めて引き継ぎを明確にする。</li>
+    <li><b>エージェントの指示文をコードとして管理する</b>：プロンプト・スキル・ツール説明をリポジトリに置きPR・テスト・ロールバックの対象にすると、改善の履歴と検証が残る。</li>
+    <li><b>ステータスコードでなく振る舞いを監視する</b>：失敗ツール、ターン数、ステップ時間、トークン、人の訂正を日次で見る。「200なのに間違い」は通常のダッシュボードでは見えない。</li>
+    <li><b>人に残す判断を設計する</b>：自動で出すのは再現と検証済みの変更案まで、判断は人。ノイズのPRを毎晩出すなら、ループ側に問題があるという指摘も参考になる。</li>
+    <li><b>出荷後の確認まで含める</b>：翌晩の本番確認が「多くの人が飛ばす」重要な工程とされた。</li>
+  </ul>
+</section>
+
+<footer>
+  出典：Vercel「Building Self-Evolving Apps and Agents」AI Engineering Summit Tokyo 2026 講演。製品名の表記は <a href="https://vercel.com/blog/eve-is-now-generally-available">Vercel公式ブログ（eve 1.0）</a> で確認。<br>
+  図は講演内容をもとに再構成。登壇資料・アーカイブ：<a href="https://knowledge.findy-code.io/events/20">Findy Knowledge</a>。
+</footer>
+</main>
+</body>
+</html>

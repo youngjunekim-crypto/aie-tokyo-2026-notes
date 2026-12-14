@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【AIE2026】From AI Engineering to Agent Engineering — Chip Huyen 基調講演まとめ</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--a:#2563eb;--b:#db2777;--c:#059669;--d:#d97706;--e:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.8}
+  main{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+  header{background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff;border-radius:16px;padding:28px 28px 22px}
+  header .tag{font-size:13px;opacity:.85;letter-spacing:.05em}
+  header h1{margin:6px 0 4px;font-size:26px;line-height:1.4}
+  header .meta{font-size:14px;opacity:.9}
+  .note{font-size:12.5px;color:var(--sub);margin:10px 4px 0}
+  .tldr{background:#fff;border:2px solid #c7d2fe;border-radius:14px;padding:18px 22px;margin:22px 0}
+  .tldr h2{margin:0 0 8px;font-size:17px;color:#3730a3}
+  .tldr ol{margin:0;padding-left:1.3em}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+  section h2{margin:0 0 4px;font-size:20px}
+  section h2 .no{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:8px;vertical-align:3px}
+  .lead{color:var(--sub);margin:0 0 14px;font-size:14.5px}
+  figure{margin:14px 0 6px;text-align:center}
+  figcaption{font-size:12.5px;color:var(--sub);margin-top:6px}
+  svg{max-width:100%;height:auto}
+  svg text{font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2,.grid4{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfcfd}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card p{margin:0;font-size:13.5px;color:#374151}
+  .quote{border-left:4px solid var(--b);background:#fdf2f8;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14.5px}
+  .quote .src{display:block;font-size:12px;color:var(--sub)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .stat div{flex:1 1 150px;background:#f1f5f9;border-radius:10px;padding:10px 12px;text-align:center}
+  .stat b{display:block;font-size:22px;color:#1e3a8a}
+  .stat span{font-size:12px;color:var(--sub)}
+  .takeaway{background:#ecfdf5;border:1px solid #a7f3d0}
+  .takeaway h2{color:#065f46}
+  .takeaway li{margin:6px 0}
+  .badge{display:inline-block;font-size:11px;background:#fef3c7;color:#92400e;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+  footer{font-size:12px;color:var(--sub);margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="tag">AI Engineering Summit Tokyo 2026 ・ Day1 KEYNOTE ・ 12/14 09:30 Room A</div>
+  <h1>From AI Engineering to Agent Engineering</h1>
+  <div class="meta">Chip Huyen（huyenchip.com / @chipro）</div>
+</header>
+<p class="note">※ 本稿は登壇スライド（全41枚）と講演音声の書き起こしをもとに作成しています。「考察」マークの部分はまとめ作成者の解釈です。</p>
+
+<div class="tldr">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li><b>AI Engineering</b> は「AIを動かす」技術、<b>Agent Engineering</b> は「複数のAIを協働させる」技術。この2年で主戦場が後者へ移った。</li>
+    <li>単体エージェントの基本は <b>指示・コンテキスト・連携</b> の3要素と <b>Plan → Execute → Verify</b> のループ。複数エージェントには4つの協働パターンがある。</li>
+    <li>「コーディングは解決済み」と言える段階に来たが、エージェントは <b>エージェント間・人間とエージェント間・人間同士</b> の3つの新しいコミュニケーション課題を生む。ボトルネックはAIの能力ではなく<b>人間の監督と合意形成</b>に移った。</li>
+  </ol>
+</div>
+
+<!-- 1 -->
+<section>
+  <h2><span class="no">1</span>この2年で何が変わったか — 「すべて」</h2>
+  <p class="lead">冒頭の問いは「2026年、AIにいくら使い、いくら稼いだか？」。講演者が見ているチームには<b>1人あたり年間最大100万ドル</b>をAIに使う例もあるが、AIで稼げている額はまだ小さい。一方で資金の流れは2024年以降に急増し、今年だけで<b>約1兆ドル規模</b>がAIに出入りしているという。</p>
+  <div class="stat">
+    <div><b>80K社</b><span>118か国のAI企業</span></div>
+    <div><b>$697.6B</b><span>2026年 民間投資</span></div>
+    <div><b>$368.5B</b><span>2026年 買収額</span></div>
+    <div><b>$199.4B</b><span>2026年 IPO調達額</span></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 760 250" role="img" aria-label="日本のAIクロスボーダー投資">
+      <text x="10" y="22" font-size="15" font-weight="700" fill="#1f2937">日本をめぐるAI投資（推定・クロスボーダー）</text>
+      <!-- into japan -->
+      <text x="10" y="70" font-size="13" fill="#374151">日本への投資</text>
+      <rect x="150" y="52" width="69" height="28" rx="5" fill="#60a5fa"/>
+      <text x="228" y="71" font-size="13" fill="#1f2937">87件・約 $532M</text>
+      <!-- from japan -->
+      <text x="10" y="125" font-size="13" fill="#374151">日本からの投資</text>
+      <rect x="150" y="107" width="468" height="28" rx="5" fill="#10b981"/>
+      <text x="626" y="126" font-size="13" fill="#1f2937">261件・約 $3.6B</text>
+      <text x="150" y="168" font-size="12.5" fill="#6b7280">最大の相手国はいずれも米国：日本へ 62件（約$411M）／日本から 144件（約$3B）</text>
+      <text x="150" y="190" font-size="12.5" fill="#6b7280">日本から出ていく資金は入ってくる資金の 約7倍</text>
+      <text x="150" y="226" font-size="12.5" fill="#6b7280">日本のAIプロダクト上位カテゴリ：ヘルスケア 47 ／ ロボティクス 37 ／ セールス・マーケ 31 ／ 金融 24</text>
+    </svg>
+    <figcaption>スライド9・10の数値を図式化（バー長は金額比）</figcaption>
+  </figure>
+  <p style="font-size:14.5px;margin:8px 0 0">そして「本当に変わったこと」として示された答えは一言、<b>Agents!!!</b></p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="no">2</span>AI Engineering から Agent Engineering へ</h2>
+  <p class="lead">講演タイトルそのものの定義。対象が「1つのAI」から「AI同士のチーム」へ広がる。</p>
+  <figure>
+    <svg viewBox="0 0 760 200" role="img" aria-label="AI EngineeringとAgent Engineeringの比較">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+      <rect x="20" y="20" width="300" height="160" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+      <text x="170" y="52" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">AI Engineering</text>
+      <text x="170" y="76" text-anchor="middle" font-size="13" fill="#374151">getting AI to work</text>
+      <circle cx="170" cy="128" r="26" fill="#3b82f6"/><text x="170" y="133" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">AI</text>
+      <line x1="335" y1="100" x2="420" y2="100" stroke="#9ca3af" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="440" y="20" width="300" height="160" rx="14" fill="#f5f3ff" stroke="#c4b5fd"/>
+      <text x="590" y="52" text-anchor="middle" font-size="17" font-weight="700" fill="#6d28d9">Agent Engineering</text>
+      <text x="590" y="76" text-anchor="middle" font-size="13" fill="#374151">getting AIs to work together</text>
+      <circle cx="530" cy="130" r="20" fill="#8b5cf6"/><circle cx="590" cy="112" r="20" fill="#8b5cf6"/><circle cx="650" cy="130" r="20" fill="#8b5cf6"/>
+      <line x1="548" y1="124" x2="572" y2="117" stroke="#6d28d9" stroke-width="2"/><line x1="608" y1="117" x2="632" y2="124" stroke="#6d28d9" stroke-width="2"/><line x1="550" y1="134" x2="630" y2="134" stroke="#6d28d9" stroke-width="2"/>
+    </svg>
+    <figcaption>スライド13より</figcaption>
+  </figure>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="no">3</span>AI Engineering の基本①：AIに必要な3つのもの</h2>
+  <p class="lead">AIに仕事をさせるには「何をするか」「何を知っているか」「どこで動くか」を与える。</p>
+  <figure>
+    <svg viewBox="0 0 760 290" role="img" aria-label="AIに必要な3要素">
+      <g>
+        <rect x="10" y="10" width="236" height="56" rx="10" fill="#2563eb"/>
+        <text x="128" y="35" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Instruction（指示）</text>
+        <text x="128" y="55" text-anchor="middle" font-size="12" fill="#dbeafe">What to work on</text>
+        <rect x="10" y="76" width="236" height="200" rx="10" fill="#eff6ff"/>
+        <text x="30" y="108" font-size="14" fill="#1f2937">・Prompts</text>
+        <text x="30" y="134" font-size="14" fill="#1f2937">・Skills</text>
+      </g>
+      <g>
+        <rect x="262" y="10" width="236" height="56" rx="10" fill="#059669"/>
+        <text x="380" y="35" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Context（文脈）</text>
+        <text x="380" y="55" text-anchor="middle" font-size="12" fill="#d1fae5">Knowledge</text>
+        <rect x="262" y="76" width="236" height="200" rx="10" fill="#ecfdf5"/>
+        <text x="282" y="108" font-size="14" fill="#1f2937">・Retrieval（RAG）</text>
+        <text x="282" y="134" font-size="14" fill="#1f2937">・Search</text>
+        <text x="282" y="172" font-size="12" fill="#047857" font-weight="700">＋ 管理する技術</text>
+        <text x="282" y="196" font-size="14" fill="#1f2937">・Memory management</text>
+        <text x="282" y="222" font-size="14" fill="#1f2937">・Context compaction</text>
+        <text x="282" y="248" font-size="14" fill="#1f2937">・Prompt caching</text>
+      </g>
+      <g>
+        <rect x="514" y="10" width="236" height="56" rx="10" fill="#d97706"/>
+        <text x="632" y="35" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Integrations（連携）</text>
+        <text x="632" y="55" text-anchor="middle" font-size="12" fill="#fef3c7">Where to work</text>
+        <rect x="514" y="76" width="236" height="200" rx="10" fill="#fffbeb"/>
+        <text x="534" y="108" font-size="14" fill="#1f2937">・Email / WhatsApp / Slack</text>
+        <text x="534" y="134" font-size="14" fill="#1f2937">・Google Drive</text>
+        <text x="534" y="160" font-size="14" fill="#1f2937">・Browser / computer /</text>
+        <text x="548" y="180" font-size="14" fill="#1f2937">terminal use</text>
+      </g>
+    </svg>
+    <figcaption>スライド15〜17より構成</figcaption>
+  </figure>
+  <h3 style="font-size:16px;margin:16px 0 6px">与えるほど増える問題：コンテキスト管理</h3>
+  <div class="grid2">
+    <div class="card"><h3>なぜ溢れるのか</h3><p>Skillsを40〜50個入れる人もいる。MCPサーバーはツールごとに説明と使い方を持ち込み、10サーバー×50ツールならすぐに満杯。検索結果・ページ閲覧・思考トークンも積み上がる。</p></div>
+    <div class="card"><h3>2つの代償</h3><p><b>性能</b>：指示を忘れ、従わなくなる。<br><b>コスト</b>：同じトークンを何度も処理するため高くつく。</p></div>
+    <div class="card"><h3>対策①：メモリ</h3><p>memory.md のような長期メモリに、絶対に忘れてほしいこと（例：「自分のメールを他人に送らない」）を置く。何を「重要」とみなすかが新たな設計課題。</p></div>
+    <div class="card"><h3>対策②：圧縮とキャッシュ</h3><p>100万トークンの履歴を1万トークンに要約する <b>compaction</b>。教科書を毎回読み直さないよう <b>prompt caching</b> を効かせるには、同じ資料への質問をまとめるなど<b>作業の並べ方</b>を工夫する。</p></div>
+  </div>
+  <div class="quote">「仕組みを自作する必要はないが、どう動くかを理解すれば、技術を最大限活かすように仕事を組み立てられる」<span class="src">— 講演より要旨</span></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="no">4</span>AI Engineering の基本②：エージェントループ</h2>
+  <p class="lead">計画 → 実行 → 検証を回し続ける。検証結果は次の計画に戻る。</p>
+  <figure>
+    <svg viewBox="0 0 760 170" role="img" aria-label="Plan Execute Verifyのループ">
+      <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
+      <path d="M640,48 L640,20 L120,20 L120,44" fill="none" stroke="#4b5563" stroke-width="2" marker-end="url(#ar2)"/>
+      <rect x="40" y="48" width="160" height="56" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+      <text x="120" y="82" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Plan</text>
+      <rect x="300" y="48" width="160" height="56" rx="10" fill="#d1fae5" stroke="#059669"/>
+      <text x="380" y="82" text-anchor="middle" font-size="17" font-weight="700" fill="#065f46">Execute</text>
+      <rect x="560" y="48" width="160" height="56" rx="10" fill="#fde68a" stroke="#d97706"/>
+      <text x="640" y="82" text-anchor="middle" font-size="17" font-weight="700" fill="#92400e">Verify</text>
+      <line x1="202" y1="76" x2="296" y2="76" stroke="#4b5563" stroke-width="2" marker-end="url(#ar2)"/>
+      <line x1="462" y1="76" x2="556" y2="76" stroke="#4b5563" stroke-width="2" marker-end="url(#ar2)"/>
+      <text x="120" y="130" text-anchor="middle" font-size="13" fill="#374151">段階的な計画を作る</text>
+      <text x="380" y="130" text-anchor="middle" font-size="13" fill="#374151">コードを書く</text>
+      <text x="640" y="130" text-anchor="middle" font-size="13" fill="#374151">テスト・レビューする</text>
+    </svg>
+    <figcaption>スライド18より</figcaption>
+  </figure>
+  <p style="font-size:14.5px;margin:8px 0 0">ループ自体は1990年代からある古い考え方。難しいのは<b>計画</b>（そもそも実行可能か、AIが断るタスクではないか）と<b>検証</b>（本当に終わったか）だ。</p>
+  <div class="quote" style="border-color:#d97706;background:#fffbeb">講演者らがCMUと行った予測市場の研究では、AIの予測は市場価格を上回らなかった。さらに問題だったのは、<b>AIが「いつ探すのをやめるか」を判断できない</b>こと。検索を重ねるほど偏りが入り、精度がむしろ悪化した。<span class="src">— 講演より要旨</span></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="no">5</span>Agent Engineering：マルチエージェント4パターン</h2>
+  <p class="lead">複数のエージェントをどう組み合わせるか。役割分担の型は4つ。</p>
+  <div class="grid4">
+    <div class="card">
+      <h3>① Worker – Reviewer</h3>
+      <svg viewBox="0 0 320 90"><defs><marker id="m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/></marker></defs>
+        <rect x="20" y="25" width="90" height="40" rx="8" fill="#dbeafe"/><text x="65" y="50" text-anchor="middle" font-size="13">Agent A</text>
+        <rect x="210" y="25" width="90" height="40" rx="8" fill="#fce7f3"/><text x="255" y="50" text-anchor="middle" font-size="13">Agent B</text>
+        <line x1="112" y1="45" x2="206" y2="45" stroke="#2563eb" stroke-width="2" marker-end="url(#m3)"/>
+        <text x="160" y="38" text-anchor="middle" font-size="11" fill="#374151">作業</text><text x="160" y="62" text-anchor="middle" font-size="11" fill="#374151">→ 検証</text></svg>
+      <p>1体が作業し、もう1体が検証する。Anthropicでは常駐AIレビュアーが全PRを確認し、人間のレビューが要るか・誰が見るべきかを振り分けている。<b>作業役とレビュー役は別のプロバイダーにする</b>と、似た偏りを避けられて効果が高い（講演者の経験）。</p>
+    </div>
+    <div class="card">
+      <h3>② Orchestrator – Workers</h3>
+      <svg viewBox="0 0 320 110">
+        <rect x="100" y="6" width="120" height="34" rx="8" fill="#ede9fe"/><text x="160" y="28" text-anchor="middle" font-size="12">Orchestrator</text>
+        <rect x="10" y="70" width="80" height="32" rx="8" fill="#dbeafe"/><text x="50" y="91" text-anchor="middle" font-size="12">Agent A</text>
+        <rect x="120" y="70" width="80" height="32" rx="8" fill="#dbeafe"/><text x="160" y="91" text-anchor="middle" font-size="12">Agent B</text>
+        <rect x="230" y="70" width="80" height="32" rx="8" fill="#dbeafe"/><text x="270" y="91" text-anchor="middle" font-size="12">Agent C</text>
+        <line x1="140" y1="40" x2="55" y2="70" stroke="#7c3aed" stroke-width="2"/><line x1="160" y1="40" x2="160" y2="70" stroke="#7c3aed" stroke-width="2"/><line x1="180" y1="40" x2="265" y2="70" stroke="#7c3aed" stroke-width="2"/></svg>
+      <p>司令塔が計画・割り振り・検証し、各ワーカーが実行する。仕様が明確な案件では有効だが、長引くと司令塔のコンテキストが汚れて混乱する。司令塔にできることを厳しく絞るのがコツ。</p>
+    </div>
+    <div class="card">
+      <h3>③ Ensemble</h3>
+      <svg viewBox="0 0 320 100">
+        <rect x="10" y="34" width="80" height="32" rx="8" fill="#f1f5f9"/><text x="50" y="55" text-anchor="middle" font-size="11">データ</text>
+        <rect x="120" y="8" width="80" height="32" rx="8" fill="#dbeafe"/><text x="160" y="29" text-anchor="middle" font-size="12">Agent A</text>
+        <rect x="120" y="60" width="80" height="32" rx="8" fill="#fce7f3"/><text x="160" y="81" text-anchor="middle" font-size="12">Agent B</text>
+        <rect x="230" y="34" width="80" height="32" rx="8" fill="#fef3c7"/><text x="270" y="55" text-anchor="middle" font-size="12">比較</text>
+        <line x1="90" y1="50" x2="120" y2="24" stroke="#64748b"/><line x1="90" y1="50" x2="120" y2="76" stroke="#64748b"/><line x1="200" y1="24" x2="230" y2="50" stroke="#64748b"/><line x1="200" y1="76" x2="230" y2="50" stroke="#64748b"/></svg>
+      <p>異なるエージェントに<b>同じタスク</b>をさせ、結果を比べる。データラベリングでは、同じガイドラインで出力がばらつけば<b>ガイドライン自体が曖昧</b>だと分かる（採点基準を2人の先生に渡すのと同じ）。</p>
+    </div>
+    <div class="card">
+      <h3>④ Federation</h3>
+      <svg viewBox="0 0 320 100">
+        <rect x="10" y="34" width="90" height="32" rx="8" fill="#dbeafe"/><text x="55" y="55" text-anchor="middle" font-size="12">Seller</text>
+        <rect x="115" y="34" width="90" height="32" rx="8" fill="#d1fae5"/><text x="160" y="55" text-anchor="middle" font-size="12">Product</text>
+        <rect x="220" y="34" width="90" height="32" rx="8" fill="#fef3c7"/><text x="265" y="55" text-anchor="middle" font-size="12">Customer</text>
+        <line x1="100" y1="50" x2="115" y2="50" stroke="#64748b" stroke-width="2"/><line x1="205" y1="50" x2="220" y2="50" stroke="#64748b" stroke-width="2"/>
+        <text x="160" y="90" text-anchor="middle" font-size="11" fill="#6b7280">それぞれ別のエージェント</text></svg>
+      <p>異なるエージェントが<b>別々の領域</b>を担当し、連携する。例：ECの顧客・出品者・商品データをそれぞれ別エージェントが持ち、商品の構造を変えるときは顧客側の契約も合わせて直す。</p>
+    </div>
+  </div>
+  <p class="note">スライド20〜23と講演内容より。なぜ複数か：タスクが複雑で、1体ではコンテキストを保ちきれないから（人がチームで働くのと同じ）。</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="no">6</span>「コーディングは解決済み」— 加速する現場</h2>
+  <div class="quote">“One random day in 2026, you wrote your last line of code by hand. You didn’t know it was goodbye, and it probably wasn’t even a good line.”<span class="src">— Yuchen Jin（@Yuchenj_UW, 2026-12-10）の投稿をスライドで引用</span></div>
+  <div class="stat">
+    <div><b>2倍</b><span>Anthropic のモデル能力向上ペース（2026年10月、2024年3月〜2025年10月比）※METR, 2026</span></div>
+    <div><b>60,797</b><span>講演者の2026年GitHubコントリビューション数</span></div>
+    <div><b>11月〜</b><span>「マルチエージェントのハーネスが機能し始めた」時期</span></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 760 215" role="img" aria-label="METRタイムホライズンの概念図">
+      <text x="10" y="20" font-size="14" font-weight="700" fill="#1f2937">AIが50%の確率で完了できるタスクの長さ（人間の所要時間換算）</text>
+      <line x1="60" y1="175" x2="740" y2="175" stroke="#9ca3af"/><line x1="60" y1="180" x2="60" y2="35" stroke="#9ca3af"/>
+      <polyline points="80,170 190,150 330,125 420,95 520,82 600,62 660,52 700,44" fill="none" stroke="#059669" stroke-width="3" stroke-dasharray="6 4"/>
+      <g font-size="12" fill="#065f46">
+        <circle cx="80" cy="170" r="5" fill="#059669"/><text x="92" y="186">GPT-2：約4秒</text>
+        <circle cx="330" cy="125" r="5" fill="#059669"/><text x="250" y="116">GPT-4：約6分</text>
+        <circle cx="520" cy="82" r="5" fill="#059669"/><text x="440" y="74">o1：約1時間</text>
+        <circle cx="700" cy="44" r="5" fill="#059669"/><text x="735" y="34" text-anchor="end">Claude Opus 4.6：数時間〜16時間付近</text>
+      </g>
+      <text x="400" y="204" text-anchor="middle" font-size="11.5" fill="#6b7280">2019 → 2026（縦軸は対数スケール）</text>
+    </svg>
+    <figcaption>スライド27（METR「Time horizon of software tasks」）の傾向を簡略化。正確な値は原典参照。<br>スライド29：「ボトルネックや強い収穫逓減は観測されていない」</figcaption>
+  </figure>
+  <p style="font-size:14.5px">講演者は、マルチエージェントが動き始めた時期からGitHubのコントリビューションが跳ね上がったと語り、「自分の仕事をうまくこなしてくれて嬉しい。でも、うますぎる」という複雑な気持ちを2コマで示した。会場からは「みんな中間管理職になる」という声も。講演者の答えは <b>「AIがどれだけ賢くなっても、解くべき問題は常にある」</b>。</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2><span class="no">7</span>エージェントが生む3つの新しい課題</h2>
+  <p class="lead">エージェントが増えるほど、「コミュニケーション」が新たなボトルネックになる。AIが進歩してもAI企業の社内ドラマは減らない — 人間同士の対立はAIが解いていない問題だ。</p>
+  <figure>
+    <svg viewBox="0 0 760 200" role="img" aria-label="3つのコミュニケーション課題">
+      <g>
+        <rect x="10" y="10" width="236" height="180" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="128" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">① Agent ↔ Agent</text>
+        <circle cx="90" cy="95" r="22" fill="#3b82f6"/><circle cx="166" cy="95" r="22" fill="#3b82f6"/>
+        <line x1="112" y1="95" x2="144" y2="95" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="128" y="148" text-anchor="middle" font-size="12" fill="#374151">たらい回し・「何もしない」</text>
+        <text x="128" y="166" text-anchor="middle" font-size="12" fill="#374151">割り込みのタイミング</text>
+      </g>
+      <g>
+        <rect x="262" y="10" width="236" height="180" rx="14" fill="#fdf2f8" stroke="#f9a8d4"/>
+        <text x="380" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#be185d">② Human ↔ Agent</text>
+        <rect x="320" y="76" width="40" height="40" rx="20" fill="#f472b6"/><circle cx="420" cy="95" r="22" fill="#3b82f6"/>
+        <line x1="362" y1="95" x2="398" y2="95" stroke="#be185d" stroke-width="3"/>
+        <text x="380" y="148" text-anchor="middle" font-size="12" fill="#374151">ボトルネックは人間の監督</text>
+        <text x="380" y="166" text-anchor="middle" font-size="12" fill="#374151">5体 → ツールで20〜30体へ</text>
+      </g>
+      <g>
+        <rect x="514" y="10" width="236" height="180" rx="14" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="632" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">③ Human ↔ Human</text>
+        <rect x="572" y="76" width="40" height="40" rx="20" fill="#f472b6"/><rect x="652" y="76" width="40" height="40" rx="20" fill="#f472b6"/>
+        <line x1="614" y1="95" x2="650" y2="95" stroke="#047857" stroke-width="3"/>
+        <text x="632" y="148" text-anchor="middle" font-size="12" fill="#374151">計画・合意形成に</text>
+        <text x="632" y="166" text-anchor="middle" font-size="12" fill="#374151">かえって時間がかかる</text>
+      </g>
+    </svg>
+    <figcaption>スライド33・40と講演内容より</figcaption>
+  </figure>
+
+  <h3 style="font-size:16px;margin:18px 0 6px">講演者チームの実データ</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3>エージェント間メッセージ数</h3>
+      <svg viewBox="0 0 320 170">
+        <text x="200" y="16" text-anchor="middle" font-size="11" fill="#6b7280">受信側 →</text>
+        <text x="145" y="34" text-anchor="middle" font-size="11">Claude Code</text><text x="255" y="34" text-anchor="middle" font-size="11">Codex</text>
+        <text x="80" y="78" text-anchor="end" font-size="11">Claude Code</text><text x="80" y="138" text-anchor="end" font-size="11">Codex</text>
+        <rect x="90" y="44" width="108" height="56" fill="#9a3412"/><text x="144" y="77" text-anchor="middle" font-size="14" fill="#fff">27,237</text>
+        <rect x="202" y="44" width="108" height="56" fill="#c2410c"/><text x="256" y="77" text-anchor="middle" font-size="14" fill="#fff">22,913</text>
+        <rect x="90" y="104" width="108" height="56" fill="#9a3412"/><text x="144" y="137" text-anchor="middle" font-size="14" fill="#fff">26,816</text>
+        <rect x="202" y="104" width="108" height="56" fill="#c2410c"/><text x="256" y="137" text-anchor="middle" font-size="14" fill="#fff">22,856</text>
+      </svg>
+      <p>Claude Code と Codex の間で合計約10万通のメッセージ（スライド36）。</p>
+    </div>
+    <div class="card">
+      <h3>規模感</h3>
+      <div class="stat" style="margin:4px 0">
+        <div><b>約20体以上</b><span>同時稼働エージェントのピーク（日次、Claude Code＋Codex）</span></div>
+        <div><b>約30体</b><span>直近のアクティブ数ピーク（数時間の推移）</span></div>
+        <div><b>約1,000件/日</b><span>人間がエージェントに出した指示数のピーク（12月）</span></div>
+      </div>
+      <p>スライド38・39のグラフから読み取った概数。</p>
+    </div>
+  </div>
+  <div class="quote" style="border-color:#2563eb;background:#eff6ff">
+    Matching agent → Product agent：「<b>Not confirmed fixed.</b> 両方のケースを受け取り Product agent に転送したが、完了報告がない」<br>
+    Product agent → General pipeline agent：「メッセージは読んだが、<b>まだ調査も修正もしていない</b>。重複作業を避けるため担当を確認中」
+    <span class="src">スライド35：エージェント間の伝達で「転送済み」と「解決済み」がずれる実例（要約・和訳）</span>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>① Agent↔Agent の実態</h3><p>「別のエージェント向きだ」と回して誰もやらない。ミスしない一番の方法は「何もしないこと」なので、エージェントは怠けうる。重要な作業中のエージェントに無関係な情報を割り込ませないよう、<b>いつ割り込むか</b>の判断も難しい。</p></div>
+    <div class="card"><h3>② Human↔Agent の実態</h3><p>AIの能力ではなく<b>人間の監督</b>が律速。講演者は以前は同時に5体が限界だったが、自作のハーネス（管理ツール）で20、時に30体まで扱えるようになった。毎日エージェントに書く指示は「本が何冊も書ける量」。</p></div>
+    <div class="card" style="grid-column:1/-1"><h3>③ Human↔Human の実態</h3><p>AIで作業が速くなっても、<b>何をやるか決め、うまくいったか確かめる時間はむしろ増えた</b>。各自がエージェントに丸投げするため、誰も全体の文脈を持たず、合意形成が難しくなる。「AIは中間管理職を不要にする」という予想に反して、状況把握の必要はむしろ増え、チームの人数（8人程度のピザ2枚チーム）も変わっていない。</p></div>
+  </div>
+</section>
+
+<!-- takeaway -->
+<section class="takeaway">
+  <h2>チームへの示唆 <span class="badge">考察</span></h2>
+  <ul>
+    <li><b>エージェントの「完了」の定義を決める</b>：転送・受領・着手・修正・検証済みを区別し、検証済みまで追跡する。（①Agent↔Agent対策）</li>
+    <li><b>Verify を仕組みに入れる</b>：Worker–Reviewer パターンを標準にし、レビュー役は<b>別プロバイダーのモデル</b>にする。「いつやめるか」の停止条件も明示する。</li>
+    <li><b>人間の文脈を書いて渡す</b>：プロンプト・Skills・メモリとして、判断基準や背景を明文化する。1日数百〜1,000件の指示を出す規模になると、指示の質がそのまま成果に効く。</li>
+    <li><b>エージェントの稼働を可視化する</b>：同時稼働数、メッセージ量、指示数を計測すると、ボトルネックが見える。講演者自身がそうしていた。</li>
+    <li><b>コンテキストを節約する設計</b>：使わないMCPサーバーやSkillsは外し、同じ資料への質問はまとめてキャッシュを効かせる。</li>
+    <li><b>人間同士の合意形成に時間を確保する</b>：エージェントに任せた内容を人間同士で共有する場（短い定例・設計メモ）を意識的に作る。</li>
+  </ul>
+</section>
+
+<footer>
+  出典：Chip Huyen「From AI Engineering to Agent Engineering」AI Engineering Summit Tokyo 2026 登壇資料（全41枚）／<a href="https://knowledge.findy-code.io/videos/443">Findy Knowledge で公開中</a>。<br>
+  図はスライドと講演内容をもとに再構成。
+</footer>
+</main>
+</body>
+</html>
